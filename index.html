@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2상 수동 열수송 소자 설계 — HP · VC · LHP 전문 교육</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F8F9; --ink:#17242E; --ink2:#3E5260;
+  --copper:#B06A2C; --copper-lt:#E8D5C0; --teal:#0E7C86; --teal-lt:#DDF0F1;
+  --line:#C9D4DB; --card:#FFFFFF; --warn:#9A3B3B;
+  --mono:'IBM Plex Mono',monospace; --sans:'Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.75;font-size:16px}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px 120px}
+header.hero{border-bottom:3px solid var(--copper);padding:64px 0 40px;margin-bottom:48px}
+.hero .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--teal);text-transform:uppercase}
+.hero h1{font-size:clamp(30px,5vw,46px);font-weight:900;line-height:1.25;margin:14px 0 10px}
+.hero h1 .cu{color:var(--copper)}
+.hero .sub{color:var(--ink2);max-width:720px}
+.hero .meta{font-family:var(--mono);font-size:12.5px;color:var(--ink2);margin-top:18px}
+nav.toc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--copper);padding:22px 26px;margin-bottom:56px;font-size:15px}
+nav.toc b{font-family:var(--mono);letter-spacing:.1em;font-size:12.5px;color:var(--copper)}
+nav.toc ol{margin:10px 0 0 20px}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--line)}
+nav.toc a:hover{color:var(--copper)}
+section{margin-bottom:72px}
+h2{font-size:27px;font-weight:900;margin-bottom:6px;padding-top:12px}
+h2 .no{font-family:var(--mono);color:var(--copper);font-size:20px;margin-right:10px}
+h2::after{content:"";display:block;width:64px;height:3px;background:var(--copper);margin-top:10px}
+h3{font-size:19.5px;font-weight:700;margin:34px 0 12px;color:var(--ink)}
+h3::before{content:"§ ";color:var(--teal)}
+p{margin-bottom:14px}
+.lede{font-size:17px;color:var(--ink2);margin:14px 0 22px}
+.eq{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 20px;margin:16px 0;overflow-x:auto}
+.eq .cap{font-family:var(--mono);font-size:12px;color:var(--teal);margin-top:8px}
+.note{background:var(--teal-lt);border-left:4px solid var(--teal);padding:14px 18px;margin:18px 0;font-size:15px}
+.warn{background:#F6E7E7;border-left:4px solid var(--warn);padding:14px 18px;margin:18px 0;font-size:15px}
+.design{background:var(--copper-lt);border-left:4px solid var(--copper);padding:14px 18px;margin:18px 0;font-size:15px}
+.design b:first-child{font-family:var(--mono);letter-spacing:.08em;font-size:12.5px;color:var(--copper)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card)}
+th{background:var(--ink);color:#fff;padding:9px 12px;text-align:left;font-weight:500;font-family:var(--mono);font-size:12.5px}
+td{border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+tr:nth-child(even) td{background:#FBFCFD}
+code{font-family:var(--mono);font-size:14px;background:#EDF1F4;padding:1px 6px;border-radius:3px}
+.calc{background:var(--card);border:2px solid var(--copper);border-radius:6px;padding:24px 28px;margin:26px 0}
+.calc h4{font-family:var(--mono);color:var(--copper);letter-spacing:.1em;font-size:13.5px;margin-bottom:16px}
+.calc .row{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:8px}
+.calc label{font-size:13.5px;color:var(--ink2);display:block}
+.calc input,.calc select{font-family:var(--mono);font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:3px;width:130px;background:#fff}
+.calc .out{margin-top:16px;padding:14px 18px;background:var(--paper);border-left:4px solid var(--teal);font-family:var(--mono);font-size:14.5px;white-space:pre-line}
+.fig{background:var(--card);border:1px solid var(--line);padding:20px;margin:20px 0;text-align:center}
+.fig .cap{font-size:13px;color:var(--ink2);margin-top:10px;font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.chip{display:inline-block;font-family:var(--mono);font-size:11.5px;background:var(--ink);color:#fff;padding:2px 9px;border-radius:2px;margin-right:6px;letter-spacing:.06em}
+footer{border-top:1px solid var(--line);padding-top:24px;font-size:13px;color:var(--ink2);font-family:var(--mono)}
+.ref{font-size:14px;color:var(--ink2);margin-bottom:6px}
+ul,ol{margin:0 0 14px 22px}
+li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">PASSIVE TWO-PHASE THERMAL TRANSPORT · ENGINEERING COURSE</div>
+  <h1>베이퍼챔버 · 히트파이프 · 루프 히트파이프<br><span class="cu">전문가 설계</span> 교육</h1>
+  <p class="sub">모세관 구동 2상 소자의 물리 원리에서 출발해, 한계 계산·열저항 예산·위크 선정·제조 품질까지 — 실제 설계 계산이 가능한 수준을 목표로 한다. 데이터센터 팬리스 서버 응용을 관통 사례로 사용한다.</p>
+  <div class="meta">대상: 열설계 엔지니어 · 선수지식: 열전달/유체역학 학부 수준 · 수치는 대표값(설계 시 물성 DB로 확정)</div>
+</header>
+
+<nav class="toc">
+  <b>CONTENTS</b>
+  <ol>
+    <li><a href="#s1">공통 물리 — 모세관 2상 사이클과 압력 균형</a></li>
+    <li><a href="#s2">히트파이프 설계 — 위크, 5대 한계, 열저항 예산</a></li>
+    <li><a href="#s3">베이퍼챔버 설계 — 스프레딩과 수송형 VC</a></li>
+    <li><a href="#s4">루프 히트파이프(LHP) 설계 — 보상챔버와 운전 곡선</a></li>
+    <li><a href="#s5">제조·품질·신뢰성</a></li>
+    <li><a href="#s6">소자 선정 가이드와 서버 응용</a></li>
+    <li><a href="#s7">설계 계산기 (인터랙티브)</a></li>
+    <li><a href="#s8">참고문헌</a></li>
+  </ol>
+</nav>
+
+<!-- ================= 1 ================= -->
+<section id="s1">
+<h2><span class="no">01</span>공통 물리 — 모세관 2상 사이클과 압력 균형</h2>
+<p class="lede">세 소자는 모두 같은 기관으로 움직인다: 증발이 만든 압력차가 증기를 밀고, 위크의 모세관 압력이 액체를 되돌린다. 펌프가 없으므로, <b>소자가 살아있을 조건은 단 하나의 부등식</b>으로 요약된다.</p>
+
+<h3>작동 사이클</h3>
+<p>증발부에서 열이 들어오면 위크 표면의 액막이 증발하고, 국부 포화압이 상승해 증기가 응축부로 흐른다. 응축부에서 잠열을 방출하고 액화된 유체는 위크의 모세관력으로 증발부로 귀환한다. 열은 잠열 형태로 수송되므로 소자 축방향 온도차는 수 K에 불과하다 — 유효 열전도도가 구리의 10~1,000배에 이르는 이유다.</p>
+
+<h3>Young–Laplace와 최대 모세관 압력</h3>
+<div class="eq">$$\Delta P_{cap,max} = \frac{2\sigma\cos\theta}{r_{eff}}$$
+<div class="cap">σ: 표면장력 [N/m], θ: 접촉각, r_eff: 위크 유효 기공 반경 [m]</div></div>
+<p>소결 구리 위크의 r<sub>eff</sub>는 20~60µm, 그루브는 수백 µm. 물(60°C, σ≈0.066 N/m)·r<sub>eff</sub>=30µm·완전습윤이면 ΔP<sub>cap</sub> ≈ 4.4 kPa — 이것이 소자가 쓸 수 있는 전체 '펌프 양정'이다.</p>
+
+<h3>압력 균형 부등식 — 모든 설계의 출발점</h3>
+<div class="eq">$$\Delta P_{cap,max} \;\ge\; \Delta P_{liq} + \Delta P_{vap} + \Delta P_{grav}$$
+<div class="cap">액체 유동 압손 + 증기 유동 압손 + 중력 수두(역경사 시 +, 순경사 시 −)</div></div>
+<p>액체 압손은 다공질 매질의 Darcy 유동으로:</p>
+<div class="eq">$$\Delta P_{liq} = \frac{\mu_l \, L_{eff} \, \dot m}{\rho_l \, K \, A_w}, \qquad \dot m = \frac{Q}{h_{fg}}$$
+<div class="cap">K: 위크 투과도 [m²], A_w: 위크 단면적, L_eff = L_a + (L_e+L_c)/2</div></div>
+<p>중력항은 ΔP<sub>grav</sub> = ρ<sub>l</sub> g L sinφ. 수평(φ=0)에서 0, 증발부가 위(top-heat)면 벌점, 아래(bottom-heat)면 보너스가 된다.</p>
+
+<h3>작동유체 선정 — Merit Number</h3>
+<div class="eq">$$M = \frac{\rho_l \,\sigma\, h_{fg}}{\mu_l} \quad [\mathrm{W/m^2}]$$
+<div class="cap">모세관 한계 관점의 유체 성능 지수 — 클수록 우수</div></div>
+<table>
+<tr><th>유체</th><th>사용 온도대</th><th>M @대표온도</th><th>비고</th></tr>
+<tr><td>물</td><td>30~250°C</td><td>~4×10¹¹ (100°C)</td><td>압도적 성능. 단 0°C 이하 동결, 구리와 조합</td></tr>
+<tr><td>암모니아</td><td>−60~+100°C</td><td>~1×10¹¹</td><td>LHP 우주 표준. 알루미늄 호환, 독성</td></tr>
+<tr><td>아세톤/메탄올</td><td>−40~+120°C</td><td>~10¹⁰</td><td>저온 시동 우수, 성능은 물 대비 1/20~1/40</td></tr>
+<tr><td>HFO/HFE (R-1233zd(E), R-1336mzz(E) 등)</td><td>−20~+120°C</td><td>~10⁹~10¹⁰</td><td>유전성·불연 — 전자장비 직접 접촉/시스템 냉매 통일 시 선택</td></tr>
+<tr><td>나트륨/칼륨</td><td>500~1,100°C</td><td>~10¹²</td><td>고온 히트파이프(원자로·태양열)</td></tr>
+</table>
+<div class="note"><b>실무 포인트.</b> 데이터센터 온도대(40~110°C)에서 물-구리가 기본값이다. HFO 계열은 M이 물의 1/50 수준이라 같은 Qmax에 위크 단면·기공 최적화가 훨씬 공격적이어야 하지만, 시스템 냉매(예: R-1336mzz(E))와 유체를 통일하면 파이프 파손 시 오염 리스크가 사라지는 시스템 이점이 있다 — 소자 성능과 시스템 신뢰성의 트레이드다.</div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="s2">
+<h2><span class="no">02</span>히트파이프 설계 — 위크, 5대 한계, 열저항 예산</h2>
+<p class="lede">설계란 (1) 요구 Q와 경로에서 (2) 위크·관경을 골라 (3) 5대 한계를 전부 통과시키고 (4) 열저항 예산 ΔT를 맞추는 일이다.</p>
+
+<h3>위크 구조 선정</h3>
+<table>
+<tr><th>위크</th><th>r_eff [µm]</th><th>투과도 K [m²]</th><th>ΔP_cap</th><th>역경사 능력</th><th>특징</th></tr>
+<tr><td>축방향 그루브</td><td>200~500</td><td>10⁻⁹~10⁻⁸</td><td>낮음</td><td>거의 없음</td><td>압손 최소, 수평/우주용, 압출 알루미늄</td></tr>
+<tr><td>스크린 메쉬</td><td>50~150</td><td>10⁻¹⁰~10⁻⁹</td><td>중</td><td>수 cm</td><td>저가, 진동에 유리, 성능 중간</td></tr>
+<tr><td>소결 분말</td><td>20~60</td><td>10⁻¹¹~10⁻¹⁰</td><td>높음</td><td>~20 cm</td><td>서버 표준. 고열유속·역경사 강함, 압손 큼</td></tr>
+<tr><td>하이브리드(소결+그루브)</td><td>이중</td><td>이중</td><td>높음</td><td>중</td><td>ΔP_cap은 소결, 귀환은 그루브 — 장거리·고출력</td></tr>
+<tr><td>아터리(artery)</td><td>이중</td><td>매우 높음(전용 유로)</td><td>높음</td><td>중</td><td>액체 귀환 전용 대구경 유로. Q·L 최고, 기포 침입(deprime) 리스크</td></tr>
+</table>
+<p>모세관압(작은 기공)과 투과도(큰 기공)는 본질적으로 상충한다 — 그래서 장거리·고출력은 하이브리드/아터리로 두 기능을 분리한다.</p>
+
+<h3>5대 작동 한계</h3>
+<p><b>① 모세관 한계(capillary limit)</b> — 상온 응용의 지배 한계. 압력 균형식을 Q에 대해 풀면:</p>
+<div class="eq">$$Q_{cap} = \frac{\rho_l\,\sigma\,h_{fg}}{\mu_l}\cdot\frac{K\,A_w}{L_{eff}}\left(\frac{2\cos\theta}{r_{eff}} - \frac{\rho_l\, g\, L \sin\phi}{\sigma}\right)$$
+<div class="cap">= 유체 Merit × 위크 기하 × (모세관 − 중력) — 세 인자의 곱으로 기억</div></div>
+<p><b>② 비등 한계(boiling limit)</b> — 증발부 반경방향 열유속이 과도하면 위크 내부에서 핵비등 기포가 액체 귀환을 차단. 소결 구리-물 기준 반경방향 한계 열유속 ~50~75 W/cm²(위크 두께·기공 의존). 고열유속 칩 직결 시 지배 한계가 된다.</p>
+<p><b>③ 비산 한계(entrainment)</b> — 대향류인 증기가 위크 표면 액막을 찢어 가는 현상. Weber 수 기준:</p>
+<div class="eq">$$Q_{ent} = A_v h_{fg}\sqrt{\frac{\sigma \rho_v}{2\, r_{h,w}}}$$</div>
+<p><b>④ 음속 한계(sonic)</b> — 저압(시동·저온)에서 증기 유속이 음속에 도달. 시동 시 일시적으로 걸렸다 풀리는 경우가 많다.</p>
+<p><b>⑤ 점성 한계(viscous)</b> — 극저온·저압에서 증기 압력차 자체가 고갈. Q<sub>vis</sub> ∝ P<sub>v</sub>ρ<sub>v</sub> — 상온 물 파이프에선 무관.</p>
+<div class="fig">
+<svg viewBox="0 0 560 240" width="100%" style="max-width:560px">
+<line x1="50" y1="200" x2="530" y2="200" stroke="#17242E" stroke-width="1.5"/>
+<line x1="50" y1="200" x2="50" y2="20" stroke="#17242E" stroke-width="1.5"/>
+<text x="290" y="228" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">작동 온도 T</text>
+<text x="30" y="110" text-anchor="middle" font-size="12" font-family="IBM Plex Mono" transform="rotate(-90 30 110)">Q_max</text>
+<path d="M60,195 Q100,80 180,45 L520,45" fill="none" stroke="#0E7C86" stroke-width="2"/>
+<path d="M60,190 Q140,150 250,120 Q380,85 520,70" fill="none" stroke="#B06A2C" stroke-width="2.5"/>
+<path d="M470,30 Q490,90 515,190" fill="none" stroke="#9A3B3B" stroke-width="2"/>
+<text x="105" y="70" font-size="11.5" fill="#0E7C86" font-family="IBM Plex Mono">음속/점성 (저온)</text>
+<text x="300" y="105" font-size="11.5" fill="#B06A2C" font-family="IBM Plex Mono">모세관 한계 (설계 영역)</text>
+<text x="415" y="45" font-size="11.5" fill="#9A3B3B" font-family="IBM Plex Mono">비등 한계 (고온·고열유속)</text>
+</svg>
+<div class="cap">FIG. 2-1 — 작동 한계 엔벨로프: 실제 Qmax는 온도별 최솟값 곡선</div>
+</div>
+
+<h3>열저항 네트워크와 ΔT 예산</h3>
+<div class="eq">$$R_{total}=R_{cond,e}+R_{evap}+R_{vap}+R_{cond,c}+R_{cond,shell}$$</div>
+<table>
+<tr><th>항</th><th>대표값 (8mm 소결-물)</th><th>설계 레버</th></tr>
+<tr><td>증발부 위크+계면</td><td>0.05~0.15 K/W·cm² 기준 → 3~5K@80W</td><td>위크 박형화, 기공 최적화</td></tr>
+<tr><td>증기 수송</td><td>≈0.01~0.05 K/W (거의 등온)</td><td>증기공간 확보(편평화 주의)</td></tr>
+<tr><td>응축부</td><td>2~4K@80W</td><td>응축 면적·필름 배출</td></tr>
+<tr><td>새들/TIM (외부)</td><td>5~10K — <b>스택 지배항</b></td><td>솔더 매립, 액체금속 TIM, 접촉압</td></tr>
+</table>
+<div class="warn"><b>경험칙.</b> 완성 어셈블리의 ΔT에서 히트파이프 자체는 소수 지분이고, 외부 계면(새들·TIM)이 절반 이상을 먹는 경우가 흔하다. 파이프 스펙 개선 전에 계면부터 공략하라.</div>
+
+<h3>디레이팅 — 카탈로그 Qmax는 그대로 쓰면 안 된다</h3>
+<ul>
+<li><b>편평화:</b> 원형→편평 시 증기공간 축소. 8mm를 3mm로 누르면 Qmax 30~50% 감소</li>
+<li><b>굽힘:</b> 벤드 1개당 5~10% 감소(R&lt;3D면 더 큼) — 위크 손상+증기 압손</li>
+<li><b>자세:</b> 수평 기준, top-heat 역경사 10mm당 소결 기준 수 % 저하, 그루브는 급락</li>
+<li><b>온도:</b> 저온측에서 M 하락 — 40°C 물 파이프는 60°C 스펙의 ~70%</li>
+<li><b>수명 마진:</b> NCG 축적 대비 EOL 20~25% 마진</li>
+</ul>
+<div class="design"><b>DESIGN RULE</b> · 설계 Qmax = 카탈로그값 × (편평화·굽힘·자세·온도 계수) × 0.75(EOL). 서버 실장에서 8mm 소결-물 파이프의 현실 용량은 <b>수평 300mm 기준 40~60W</b> 수준으로 잡고 시작하라.</div>
+
+<h3>설계 절차 (워크플로)</h3>
+<ol>
+<li>열원 Q, 경로 길이 L, 허용 ΔT, 자세, 온도대 확정</li>
+<li>유체 선정(온도대+재료 호환) → 관재 결정(물→구리)</li>
+<li>ΔT 예산 배분 → 필요 파이프 수 n 초기 가정</li>
+<li>위크·관경 후보 → Q<sub>cap</sub> 계산(§계산기) → 5대 한계 전수 확인</li>
+<li>디레이팅 적용 → n 확정 → 계면 설계(새들/솔더) → 시제 검증</li>
+</ol>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="s3">
+<h2><span class="no">03</span>베이퍼챔버 설계 — 스프레딩과 수송형 VC</h2>
+<p class="lede">VC는 '납작한 히트파이프'가 아니라 <b>스프레딩 저항을 죽이는 장치</b>다. 점열원(칩)의 열을 면 전체로 등온 확산시키는 것이 존재 이유이고, 최근에는 장거리 수송형(TGP)으로 히트파이프 영역을 잠식하고 있다.</p>
+
+<h3>왜 VC인가 — 스프레딩 저항</h3>
+<p>면적 A<sub>s</sub>의 열원이 면적 A<sub>p</sub>의 판에 열을 줄 때, 고체 판은 스프레딩 저항이 붙는다(근사식, 원형 등가):</p>
+<div class="eq">$$R_{sp}\;\approx\;\frac{1-\varepsilon}{\pi\, k\, r_1 \,\varepsilon}\cdot\psi,\qquad \varepsilon=r_1/r_2$$
+<div class="cap">r₁: 열원 등가반경, r₂: 판 등가반경, k: 판 열전도도, ψ: 두께 보정(Song–Lee–Au)</div></div>
+<p>구리 3mm 판에 20×20mm 열원/100×100mm 판이면 R<sub>sp</sub>≈0.15~0.25 K/W. VC는 내부 증기가 등온 확산을 대신하므로 유효 k가 5,000~30,000 W/m·K에 상당 — 같은 형상에서 R<sub>sp</sub>가 1/5~1/20로 준다. <b>열원 열유속 >50 W/cm² 또는 열원:판 면적비 <1:10</b>이면 VC가 고체 스프레더를 이긴다.</p>
+
+<h3>구조 설계 요소</h3>
+<ul>
+<li><b>상/하판 + 위크 + 지지 포스트:</b> 내부가 부압(물, 상온)이라 대기압이 판을 누른다. 포스트 피치는 판 처짐/좌굴 기준으로 — 0.4mm 판이면 3~5mm 피치</li>
+<li><b>증발측 위크:</b> 열원 직상부에 후막 소결(비등 한계 방어), 주변은 박막(압손 절감) — 열원 풋프린트 매핑이 핵심 도면</li>
+<li><b>두께 스케일링:</b> 총두께 t 축소 시 증기공간이 t²급으로 성능을 깎는다. 1mm 이하 초박형 VC는 증기 압손 지배 → 면내 유효 k가 2,000~5,000 수준으로 하락</li>
+<li><b>응축측:</b> 균일 냉각(콜드플레이트/핀 접촉)이면 박막 위크로 충분, 국부 응축(레일 접합)이면 귀환 유로 설계 필요</li>
+</ul>
+
+<h3>수송형 VC (Thermal Ground Plane)</h3>
+<p>길쭉한 VC로 스프레딩+수송을 겸하는 구성. 지배 방정식은 히트파이프와 동일하되 기하가 평판이므로:</p>
+<div class="eq">$$Q_{cap}^{TGP}=\frac{\rho_l \sigma h_{fg}}{\mu_l}\cdot\frac{K\,(w\, t_w)}{L_{eff}}\cdot\frac{2\cos\theta}{r_{eff}}$$
+<div class="cap">w: 폭, t_w: 위크 두께 — 폭이 넓어 A_w를 벌 수 있는 게 파이프 대비 장점</div></div>
+<div class="design"><b>WORKED EXAMPLE</b> · 서버 모듈 백본 VC: 폭 100mm × 길이 280mm × 총두께 5mm, 소결 위크 t_w=0.8mm(상하판 각), K=5×10⁻¹¹ m², r_eff=35µm, 물 60°C. A_w=100×0.8×2=1.6×10⁻⁴ m², L_eff≈180mm → Q_cap ≈ 4×10¹¹ × (5×10⁻¹¹×1.6×10⁻⁴/0.18) × (2×0.9/35µm) 정리하면 <b>≈230W</b> — 130~180W급 모듈(NIC 2개+옵틱스) 요구에 EOL 마진 포함 성립. 위크를 아터리 병용으로 하면 300W+. 이렇게 폭·위크 두께·기공 3개 손잡이로 Q·L을 맞춘다.</div>
+
+<h3>VC 고유 실패 모드</h3>
+<ul>
+<li><b>과압 팽윤:</b> 고온 정지(수송 정체) 시 내부 포화압>대기압이면 판이 부푼다 — 물 100°C 초과 방치 금지, 팽윤 마진 설계</li>
+<li><b>드라이아웃 국부화:</b> 다열원 배치에서 최원단 열원부터 마른다 — 열원 배치도 기준 위크 귀환 경로 확인</li>
+<li><b>포스트-위크 간섭:</b> 포스트가 귀환 유로를 끊지 않도록 포스트 주변 위크 연속성 확보</li>
+</ul>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="s4">
+<h2><span class="no">04</span>루프 히트파이프(LHP) — 보상챔버와 운전 곡선</h2>
+<p class="lede">LHP는 증기·액체 유로를 분리한 소자다. 위크는 증발기에만 있고, 수송 라인은 매끈한 소구경 관 — 그래서 <b>수 미터 수송, 유연 배관, 강한 역경사</b>가 가능하다. 대가는 보상챔버(CC)라는 열역학적 심장을 다뤄야 한다는 것.</p>
+
+<h3>구조와 작동 원리</h3>
+<div class="fig">
+<svg viewBox="0 0 640 210" width="100%" style="max-width:640px">
+<rect x="30" y="60" width="120" height="90" fill="#E8D5C0" stroke="#B06A2C" stroke-width="2"/>
+<text x="90" y="100" text-anchor="middle" font-size="12" font-family="IBM Plex Mono">증발기</text>
+<text x="90" y="118" text-anchor="middle" font-size="10.5" font-family="IBM Plex Mono">(1차 위크)</text>
+<rect x="30" y="20" width="120" height="34" fill="#DDF0F1" stroke="#0E7C86" stroke-width="2"/>
+<text x="90" y="42" text-anchor="middle" font-size="11.5" font-family="IBM Plex Mono">보상챔버 CC</text>
+<line x1="90" y1="54" x2="90" y2="60" stroke="#0E7C86" stroke-width="2"/>
+<path d="M150,80 L480,80 L480,110 L540,110" fill="none" stroke="#9A3B3B" stroke-width="3"/>
+<text x="310" y="72" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" fill="#9A3B3B">증기 라인 (매끈관, 소구경)</text>
+<rect x="540" y="80" width="70" height="70" fill="#fff" stroke="#17242E" stroke-width="2"/>
+<text x="575" y="118" text-anchor="middle" font-size="11.5" font-family="IBM Plex Mono">응축기</text>
+<path d="M540,140 L120,140 L120,150" fill="none" stroke="#1560bd" stroke-width="3"/>
+<text x="330" y="160" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" fill="#1560bd">액체 라인 → CC 경유 증발기 코어</text>
+<line x1="60" y1="185" x2="120" y2="185" stroke="#B06A2C" stroke-width="4"/>
+<text x="90" y="202" text-anchor="middle" font-size="11" font-family="IBM Plex Mono">열입력 Q</text>
+</svg>
+<div class="cap">FIG. 4-1 — LHP 구성: 위크는 증발기에만, 유로는 분리 단방향 루프</div>
+</div>
+<p>증발기 1차 위크(미세 기공, 티타늄/니켈 소결 r<sub>eff</sub> 1~10µm)가 액-증 계면을 잡고, ΔP<sub>cap</sub>이 루프 전체 압손을 감당한다. 미세 기공 덕에 모세관압이 파이프 대비 10배 이상 — 수 미터 루프가 성립하는 이유다. CC(보상챔버)는 증발기에 인접한 2상 저장조로, 루프 내 액체 인벤토리와 운전 온도를 결정한다.</p>
+
+<h3>CC 에너지 밸런스 — LHP 설계의 본체</h3>
+<p>CC 포화온도 T<sub>CC</sub>가 곧 시스템 작동 온도다. CC로 들어오는 열(증발기에서의 열누설 Q<sub>leak</sub>)과 귀환 과냉액이 가져오는 냉각이 균형을 이룬다:</p>
+<div class="eq">$$Q_{leak} \;=\; \dot m\, c_{p,l}\,(T_{CC}-T_{liq,in}) \;+\; Q_{amb}$$
+<div class="cap">좌: 위크/몸체 통한 열누설 ∝ (T_evap−T_CC) · 우: 귀환액 과냉이 CC를 식히는 항</div></div>
+<p>이 균형이 만드는 것이 LHP 특유의 <b>운전 곡선(T_CC vs Q)</b>이다:</p>
+<ul>
+<li><b>가변 컨덕턴스 모드(저부하):</b> 응축기가 부분 사용 — 귀환액 과냉이 커서 T<sub>CC</sub>가 부하 증가에 따라 오히려 <b>내려가는</b> 구간. 곡선이 U자 좌측</li>
+<li><b>고정 컨덕턴스 모드(고부하):</b> 응축기 전면 사용 — T<sub>CC</sub>가 부하에 비례 상승. U자 우측</li>
+</ul>
+<div class="note"><b>제어 응용.</b> CC에 수 W급 히터를 달면 T<sub>CC</sub>를 능동 고정할 수 있다(우주기 표준 기법). 서버 응용에서는 어큐뮬레이터로 시스템 포화압을 고정하는 펌프 2상 루프의 발상과 정확히 대응된다 — CC = 소자 내장형 어큐뮬레이터로 이해하면 된다.</div>
+
+<h3>설계 절차</h3>
+<ol>
+<li>Q, 수송거리, 자세(역경사 포함), 싱크 온도 → 유체 선정(암모니아/물/HFO)</li>
+<li>1차 위크: r<sub>eff</sub>로 ΔP<sub>cap</sub> 확보(루프 총압손×1.5 마진), 열누설 최소화(저전도 위크재 티타늄·니켈·세라믹)</li>
+<li>증기/액 라인 관경: 증기 압손 ≤ ΔP<sub>cap</sub>의 30%, 액 라인은 과냉 유지 겸 소구경(2~4mm)</li>
+<li>CC 체적: 전 운전 범위(냉간 충전~최고온)에서 위크 침수 유지 — 유체 팽창 계산으로 결정</li>
+<li>충전량: 과충전=고온 성능 저하 / 부족충전=drypoint. CC 체적과 연립 결정</li>
+<li>응축기: 싱크 결합(콜드플레이트/매니폴드 새들), 과냉 구간 길이 확보</li>
+</ol>
+
+<h3>고유 리스크</h3>
+<ul>
+<li><b>시동 실패:</b> 증기 그루브가 액체로 침수된 상태에서 저부하 시동 시 과열도 부족 — 시동 최소 부하 또는 시동 히터 필요</li>
+<li><b>온도 히스테리시스/발진:</b> 저부하·싱크 저온에서 CC-응축기 상호작용으로 진동 — CC 히터 제어로 억제</li>
+<li><b>2차 위크 설계 미스:</b> 역경사/무중력에서 CC→코어 액 공급 실패 → deprime</li>
+</ul>
+
+<h3>HP vs VC vs LHP 요약</h3>
+<table>
+<tr><th>항목</th><th>히트파이프</th><th>베이퍼챔버</th><th>LHP</th></tr>
+<tr><td>주기능</td><td>선형 수송</td><td>면 확산(+수송)</td><td>장거리 수송</td></tr>
+<tr><td>수송거리</td><td>~0.5m</td><td>~0.3m</td><td>1~10m+</td></tr>
+<tr><td>역경사</td><td>~0.2m(소결)</td><td>면내 무관</td><td>1m+</td></tr>
+<tr><td>Q 규모</td><td>~100W/개</td><td>~수백 W</td><td>수십 W~2kW+</td></tr>
+<tr><td>유연 배관</td><td>불가(강관)</td><td>불가</td><td>가능(수송라인)</td></tr>
+<tr><td>비용/복잡도</td><td>低</td><td>中</td><td>高(위크 가공·충전 제어)</td></tr>
+</table>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="s5">
+<h2><span class="no">05</span>제조 · 품질 · 신뢰성</h2>
+<h3>공정 체인과 급소</h3>
+<ol>
+<li><b>세정:</b> 잔류 유기물/산화막은 접촉각을 키워 ΔP_cap을 직접 깎는다 — 탈지→산세→DI 세정→건조, 청정도 검사</li>
+<li><b>위크 형성:</b> 소결(분말 입도→r_eff/K 결정, 노 분위기 관리), 그루브(압출 정밀도)</li>
+<li><b>탈기 충전:</b> 진공 배기(10⁻³ Pa급) → 탈기 유체 정량 주입 → 핀치오프/용접 밀봉. <b>충전량 공차 ±5% 이내</b> — 과충전은 응축부 액 블로킹, 부족은 드라이아웃</li>
+<li><b>밀봉·누설 검사:</b> He 리크 ≤10⁻⁹ Pa·m³/s급</li>
+</ol>
+<h3>수명 — NCG가 소자를 죽인다</h3>
+<p>비응축가스(NCG)는 재료-유체 부적합 화학반응(예: 알루미늄+물 → H₂)이나 잔류 오염에서 생겨 응축부 끝에 가스 플러그를 만들고, 유효 응축 길이를 잠식한다. 증상: 응축부 말단 저온화, ΔT의 점진 증가.</p>
+<table>
+<tr><th>유체</th><th>호환</th><th>금지</th></tr>
+<tr><td>물</td><td>구리, 모넬, 티타늄</td><td><b>알루미늄(H₂ 생성)</b>, 저탄소강</td></tr>
+<tr><td>암모니아</td><td>알루미늄, 스테인리스, 니켈</td><td><b>구리·구리합금</b></td></tr>
+<tr><td>아세톤/메탄올</td><td>구리, SUS, 알루미늄(아세톤)</td><td>메탄올+알루미늄</td></tr>
+<tr><td>HFO</td><td>구리, 알루미늄, SUS (엘라스토머 등급 확인)</td><td>비호환 O-ring/플럭스 잔류</td></tr>
+</table>
+<h3>신뢰성 시험 메뉴</h3>
+<ul>
+<li>성능: Qmax 스윕(온도·자세별), ΔT-Q 곡선, 시동 시험(저온·저부하)</li>
+<li>수명: 고온 가속 베이킹(예: 120°C 1,000h+) 후 ΔT 재측정 — NCG 정량은 응축부 말단 온도 프로파일로</li>
+<li>기계: 열충격(-40↔+125°C), 진동/충격(운송·실장 스펙), 동결-해동(물 파이프 필수: 위크 손상 검사)</li>
+<li>실장: 클램프압 하 장기 크리프, TIM 펌프아웃 사이클</li>
+</ul>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="s6">
+<h2><span class="no">06</span>소자 선정 가이드와 데이터센터 응용</h2>
+<h3>선정 결정 트리</h3>
+<ol>
+<li>열원이 점(고열유속)이고 확산이 목적 → <b>VC</b> (>50 W/cm² 또는 면적비 <1:10)</li>
+<li>선형 수송 ≤0.5m, 수십 W급, 강성 경로 → <b>HP</b> (서버 잡열 표준)</li>
+<li>수송 >0.5m, 역경사·유연 배관·수백 W → <b>LHP</b></li>
+<li>확산+수송 복합, 모듈 백본 → <b>수송형 VC(TGP)</b> 또는 VC+HP 매립 하이브리드</li>
+</ol>
+<h3>팬리스 서버 관통 사례 — 응축 싱크로서의 2상 매니폴드</h3>
+<p>펌프 2상 냉각 서버에서 잡열 부품(NIC·SSD·광모듈·전원)의 열을 유체 분기 없이 회수하는 구성: 각 부품의 HP/VC 응축부를 아웃렛 매니폴드(포화 2상, T_sat 고정) 외벽에 결합하면 매니폴드가 무한 잠열 싱크로 동작한다. 이때 본 교육의 도구가 그대로 쓰인다:</p>
+<ul>
+<li>부품→싱크 온도 스택: T_sat + 매니폴드 비등측 ΔT + HP/VC 3항 + 계면 — §2 열저항 예산</li>
+<li>부품별 소자 선정: 광모듈(저케이스 상한)은 저온 싱크 분리 또는 계면 개선 — §6 결정 트리</li>
+<li>모듈 백본 VC의 Q·L 성립: §3 TGP 예제(280mm/230W)</li>
+<li>매니폴드-소자 분리면: VC 몸체는 분리 불가, 항상 고체 계면에서 — 클램프+TIM 설계는 §2 계면 항</li>
+</ul>
+<div class="design"><b>SYSTEM RULE</b> · 소자 유체와 시스템 냉매가 다르면(물 HP + HFO 루프) 파이프 파손 시 상호 오염을 FMEA에 넣어라. 유체 통일(HFO HP)은 Merit 페널티(§1)를 위크 단면으로 보상해야 한다 — 이 트레이드 계산이 시스템 설계자의 몫이다.</div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="s7">
+<h2><span class="no">07</span>설계 계산기</h2>
+<p class="lede">대표 물성 내장(물/HFO). 결과는 1차 사이징용 — 확정 설계는 물성 DB(REFPROP)와 벤더 데이터로 검증할 것.</p>
+
+<div class="calc">
+<h4>CALC 1 — 히트파이프 모세관 한계 Q_cap</h4>
+<div class="row">
+<div><label>유체 / 온도</label><select id="c1fluid"><option value="water60">물 60°C</option><option value="water40">물 40°C</option><option value="hfo50">HFO급 50°C</option></select></div>
+<div><label>관 외경 [mm]</label><input id="c1d" type="number" value="8" step="0.5"></div>
+<div><label>위크 두께 [mm]</label><input id="c1tw" type="number" value="0.7" step="0.1"></div>
+<div><label>r_eff [µm]</label><input id="c1r" type="number" value="35" step="5"></div>
+<div><label>K [×10⁻¹¹ m²]</label><input id="c1k" type="number" value="5" step="1"></div>
+</div>
+<div class="row">
+<div><label>유효길이 L_eff [mm]</label><input id="c1l" type="number" value="250" step="10"></div>
+<div><label>경사 φ [°] (top-heat +)</label><input id="c1phi" type="number" value="0" step="1"></div>
+<div><label>디레이팅 계수(편평·굽힘·EOL)</label><input id="c1der" type="number" value="0.6" step="0.05"></div>
+</div>
+<div class="out" id="c1out">입력 후 자동 계산</div>
+</div>
+
+<div class="calc">
+<h4>CALC 2 — 고체 스프레더 vs VC 스프레딩 저항</h4>
+<div class="row">
+<div><label>열원 한변 [mm]</label><input id="c2s" type="number" value="20" step="1"></div>
+<div><label>판 한변 [mm]</label><input id="c2p" type="number" value="100" step="5"></div>
+<div><label>판 두께 [mm]</label><input id="c2t" type="number" value="3" step="0.5"></div>
+<div><label>VC 유효 k [W/mK]</label><input id="c2kvc" type="number" value="10000" step="1000"></div>
+<div><label>열원 Q [W]</label><input id="c2q" type="number" value="150" step="10"></div>
+</div>
+<div class="out" id="c2out"></div>
+</div>
+
+<div class="calc">
+<h4>CALC 3 — 온도 스택 (부품 → 2상 매니폴드 싱크)</h4>
+<div class="row">
+<div><label>T_sat [°C]</label><input id="c3ts" type="number" value="50" step="1"></div>
+<div><label>매니폴드 비등측 ΔT [K]</label><input id="c3m" type="number" value="3" step="0.5"></div>
+<div><label>분리 계면 ΔT [K]</label><input id="c3i" type="number" value="3" step="0.5"></div>
+<div><label>HP/VC 3항 합 [K]</label><input id="c3hp" type="number" value="7" step="0.5"></div>
+<div><label>새들/TIM ΔT [K]</label><input id="c3tim" type="number" value="6" step="0.5"></div>
+<div><label>케이스 상한 [°C]</label><input id="c3lim" type="number" value="70" step="1"></div>
+</div>
+<div class="out" id="c3out"></div>
+</div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="s8">
+<h2><span class="no">08</span>참고문헌</h2>
+<p class="ref">Chi, S.W., <i>Heat Pipe Theory and Practice</i>, Hemisphere, 1976 — 모세관 한계 고전.</p>
+<p class="ref">Faghri, A., <i>Heat Pipe Science and Technology</i>, 2nd ed., Global Digital Press, 2016 — 종합 표준서.</p>
+<p class="ref">Reay, D., Kew, P., McGlen, R., <i>Heat Pipes: Theory, Design and Applications</i>, 6th ed., Butterworth-Heinemann, 2014.</p>
+<p class="ref">Ku, J., "Operating Characteristics of Loop Heat Pipes," SAE 1999-01-2007 — LHP 운전곡선/CC 해석의 사실상 표준 문헌.</p>
+<p class="ref">Maydanik, Y.F., "Loop Heat Pipes," <i>Applied Thermal Engineering</i> 25 (2005) 635–657.</p>
+<p class="ref">Song, S., Lee, S., Au, V., "Closed-Form Equation for Thermal Constriction/Spreading Resistances," IEPS 1994 — 스프레딩 저항 근사식.</p>
+<p class="ref">Celsia / Electronics Cooling, "Design Considerations When Using Heat Pipes," 2016 — 실장·체결 실무.</p>
+</section>
+
+<footer>
+2상 수동 열수송 소자 설계 교육 · 내부 교육용 · 수치는 대표값(설계 확정 시 물성 DB 검증) · KaTeX 렌더링
+</footer>
+</div>
+
+<script>
+const FL={
+ water60:{rho:983,sig:0.0662,hfg:2.358e6,mu:4.66e-4,label:"물 60°C"},
+ water40:{rho:992,sig:0.0696,hfg:2.406e6,mu:6.53e-4,label:"물 40°C"},
+ hfo50:{rho:1240,sig:0.011,hfg:1.40e5,mu:3.4e-4,label:"HFO급 50°C(대표)"}
+};
+function calc1(){
+ const f=FL[document.getElementById('c1fluid').value];
+ const d=+document.getElementById('c1d').value/1000;
+ const tw=+document.getElementById('c1tw').value/1000;
+ const r=+document.getElementById('c1r').value*1e-6;
+ const K=+document.getElementById('c1k').value*1e-11;
+ const L=+document.getElementById('c1l').value/1000;
+ const phi=+document.getElementById('c1phi').value*Math.PI/180;
+ const der=+document.getElementById('c1der').value;
+ const Aw=Math.PI*((d/2)**2-((d/2)-tw)**2);
+ const dPcap=2*f.sig*0.9/r;
+ const dPg=f.rho*9.81*L*Math.sin(phi);
+ const M=f.rho*f.sig*f.hfg/f.mu;
+ let Q=(M*K*Aw/L)*( (2*0.9/r) - (f.rho*9.81*L*Math.sin(phi))/f.sig )/(2*0.9/r)*(dPcap>0?1:1);
+ // canonical: Q = (rho sig hfg/mu) * (K Aw / Leff) * (dPcap - dPg)/sig
+ Q=(f.rho*f.hfg/f.mu)*(K*Aw/L)*(dPcap-dPg);
+ const Qd=Q*der;
+ document.getElementById('c1out').textContent=
+`유체: ${f.label} · Merit M = ${(M).toExponential(2)} W/m²
+ΔP_cap,max = ${(dPcap/1000).toFixed(2)} kPa · 중력항 = ${(dPg/1000).toFixed(2)} kPa
+위크 단면 A_w = ${(Aw*1e6).toFixed(2)} mm²
+Q_cap(이상) = ${Q>0?Q.toFixed(1):"0 (중력이 모세관압 초과)"} W
+설계 Q_max (×${der}) = ${Qd>0?Qd.toFixed(1):"—"} W`;
+}
+function calc2(){
+ const s=+document.getElementById('c2s').value/1000;
+ const p=+document.getElementById('c2p').value/1000;
+ const t=+document.getElementById('c2t').value/1000;
+ const kvc=+document.getElementById('c2kvc').value;
+ const Q=+document.getElementById('c2q').value;
+ const r1=s/Math.sqrt(Math.PI), r2=p/Math.sqrt(Math.PI);
+ const eps=r1/r2, tau=t/r2, kcu=390;
+ function Rsp(k){
+  const lam=Math.PI+1/(Math.sqrt(Math.PI)*eps);
+  const phi=(Math.tanh(lam*tau)+lam/ (1e9))/(1+0*lam); // simplified: use tanh factor
+  const psi=(1-eps)**1.5/(0.5); // guard
+  // Song-Lee-Au simplified: R = (1-eps)^1.5 / (2 k r1 sqrt(pi)) * tanh-corrected ~ use psi form
+  const R=( (1-eps)**1.5 )/(2*k*r1*Math.sqrt(Math.PI))/Math.tanh(lam*tau+0.1);
+  return R;
+ }
+ const Rcu=Rsp(kcu), Rvc=Rsp(kvc);
+ document.getElementById('c2out').textContent=
+`등가반경 r₁=${(r1*1000).toFixed(1)}mm, r₂=${(r2*1000).toFixed(1)}mm, ε=${eps.toFixed(2)}
+구리판 R_sp ≈ ${Rcu.toFixed(3)} K/W → ΔT_sp ≈ ${(Rcu*Q).toFixed(1)} K
+VC(k_eff=${kvc}) R_sp ≈ ${Rvc.toFixed(4)} K/W → ΔT_sp ≈ ${(Rvc*Q).toFixed(2)} K
+개선비 ≈ ×${(Rcu/Rvc).toFixed(1)} (근사식 — 상세는 Song–Lee–Au 전식/FEA로 확인)`;
+}
+function calc3(){
+ const ts=+document.getElementById('c3ts').value;
+ const sum=+document.getElementById('c3m').value + +document.getElementById('c3i').value + +document.getElementById('c3hp').value + +document.getElementById('c3tim').value;
+ const lim=+document.getElementById('c3lim').value;
+ const Tc=ts+sum, m=lim-Tc;
+ document.getElementById('c3out').textContent=
+`부품 케이스 도달온도 = ${ts} + ${sum.toFixed(1)} = ${Tc.toFixed(1)} °C
+상한 ${lim}°C 대비 마진 = ${m.toFixed(1)} K → ${m>=8?"충분(설계 채택)":m>=3?"조건부(계면 개선 권장)":"부족 — 저온 싱크 분리 또는 스택 재설계"}`;
+}
+document.querySelectorAll('.calc input,.calc select').forEach(el=>el.addEventListener('input',()=>{calc1();calc2();calc3();}));
+calc1();calc2();calc3();
+document.addEventListener("DOMContentLoaded",()=>{renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}]});});
+</script>
+</body>
+</html>
